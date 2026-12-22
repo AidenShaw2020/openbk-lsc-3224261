@@ -1,12 +1,14 @@
 # OpenBeken for LSC 3224261 (LN882H + WS2805, 9 pixels)
 
+> This repository omits prebuilt firmware. Build from the pinned inputs below. The paths in the table identify the original images. Match image type and SHA-256 against manifest.json before using a local equivalent. A mismatch requires independent validation. SDK, Berry, bootloader and application rights must be checked separately before redistribution.
+
 [OpenBeken](https://github.com/openshwprojects/OpenBK7231T_App) firmware with a **WS2805**
 LED strip driver (RGB+CCT, 5 channels per pixel) for the LSC 3224261 controller based on the
 **LN882H** chip.
 Default configuration: **9 pixels**, channel order BRGWC, IR receiver on P12, button on P21.
 The microphone on P0 is not used.
 
-## Repository contents
+## Repository files and expected local outputs
 
 | File | Description |
 |---|---|
