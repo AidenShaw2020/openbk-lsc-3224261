@@ -117,6 +117,7 @@ int main(){
  return 0;
 }
 '''
+exe_suffix = '.exe' if os.name == 'nt' else ''
 testdir=base/'tests';testdir.mkdir(exist_ok=True);f=testdir/'firmware_harness.c'
 ir=(repo/'src/driver/drv_tinyir_nec.c').read_text(encoding='utf8')
 irglobals=ir[ir.index('static float ir_periodus'):ir.index('static inline unsigned char digitalReadFast')]
@@ -154,9 +155,9 @@ static int testIR(){
 tests=tests.replace(' return 0;\n}', ' return testIR();\n}')
 f.write_text(stub+'static byte *raw;\n'+wire+'\n'+dma+'\n'+raw+'\n'+irglobals+irstub+irfunctions+irtests+tests,encoding='utf8')
 tool=Path(os.environ.get('ARM_GCC_BIN',base/'gcc10/gcc-arm-none-eabi-10.3-2021.10/bin'))
-subprocess.run([str(tool/'arm-none-eabi-gcc.exe'),'-std=c99','-mcpu=cortex-m4','-mthumb','-O1','-nostdlib','-fno-builtin','-I'+str(repo),'-Wl,-Ttext=0x10000,-Tdata=0x18000,-e,main',str(f),'-lgcc','-o',str(testdir/'test.elf')],check=True)
-subprocess.run([str(tool/'arm-none-eabi-objcopy.exe'),'-O','binary',str(testdir/'test.elf'),str(testdir/'test.bin')],check=True)
-nm=subprocess.check_output([str(tool/'arm-none-eabi-nm.exe'),str(testdir/'test.elf')],text=True)
+subprocess.run([str(tool/('arm-none-eabi-gcc' + exe_suffix)),'-std=c99','-mcpu=cortex-m4','-mthumb','-O1','-nostdlib','-fno-builtin','-I'+str(repo),'-Wl,-Ttext=0x10000,-Tdata=0x18000,-e,main',str(f),'-lgcc','-o',str(testdir/'test.elf')],check=True)
+subprocess.run([str(tool/('arm-none-eabi-objcopy' + exe_suffix)),'-O','binary',str(testdir/'test.elf'),str(testdir/'test.bin')],check=True)
+nm=subprocess.check_output([str(tool/('arm-none-eabi-nm' + exe_suffix)),str(testdir/'test.elf')],text=True)
 main=int(next(l.split()[0]for l in nm.splitlines()if l.endswith(' T main')),16)
 u=Uc(UC_ARCH_ARM,UC_MODE_THUMB);u.mem_map(0x10000,0x10000);u.mem_map(0x20000000,0x10000)
 u.mem_write(0x10000,(testdir/'test.bin').read_bytes());u.reg_write(UC_ARM_REG_SP,0x2000fff0);u.reg_write(UC_ARM_REG_LR,0x1fff1)

@@ -11,7 +11,7 @@ dependencies={'sdk/OpenLN882H':('https://github.com/openshwprojects/OpenLN882H.g
 for path,(url,commit)in dependencies.items():
     d=r/path
     if not (d/'.git').exists():
-        subprocess.run(['git','-c','http.sslBackend=openssl','clone','--no-checkout',url,str(d)],check=True)
+        subprocess.run(['git','clone','--no-checkout',url,str(d)],check=True)
         subprocess.run(['git','checkout','--detach',commit],cwd=d,check=True)
     elif subprocess.check_output(['git','rev-parse','HEAD'],cwd=d,text=True).strip()!=commit:
         raise SystemExit(f'{d} has a different revision; use a fresh source bundle.')

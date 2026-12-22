@@ -1,3 +1,4 @@
 # Local inputs and build outputs
 /firmware/OpenLN882H_WS2805.factory.bin
 /firmware/OpenLN882H_WS2805.ota.bin
+/tools/tests/

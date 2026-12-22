@@ -1,6 +1,6 @@
 # OpenBeken for LSC 3224261 (LN882H + WS2805, 9 pixels)
 
-> This repository omits prebuilt firmware. Build from the pinned inputs below. The paths in the table identify the original images. Match image type and SHA-256 against manifest.json before using a local equivalent. A mismatch requires independent validation. SDK, Berry, bootloader and application rights must be checked separately before redistribution.
+> This repository omits prebuilt firmware. Build from the pinned inputs below. The firmware hashes in manifest.json and firmware-reference.sha256 identify the original images only. Independently validate any new image on the target hardware before deployment. SDK, Berry, bootloader and application rights must be checked separately before redistribution.
 
 [OpenBeken](https://github.com/openshwprojects/OpenBK7231T_App) firmware with a **WS2805**
 LED strip driver (RGB+CCT, 5 channels per pixel) for the LSC 3224261 controller based on the
@@ -13,8 +13,8 @@ The microphone on P0 is not used.
 | File | Description |
 |---|---|
 | `autoexec.bat` | Startup script for LittleFS: pins, WS2805 with 9 pixels, TinyIR_NEC |
-| `firmware/OpenLN882H_WS2805.ota.bin` | OTA image for an already running OpenBeken |
-| `firmware/OpenLN882H_WS2805.factory.bin` | Full image for the LN882H UART flasher at 0x00000000 |
+| `flashimage-ota-xz-v0.1.bin` | OTA image for an already running OpenBeken |
+| `flashimage.bin` | Full image for the LN882H UART flasher at 0x00000000 |
 | `patch/OpenBeken_LN882H_WS2805.patch` | Changes against OpenBK7231T_App `458d0b7f` |
 | `tools/build_ln882h_ws2805.py` | Build script |
 | `tools/test_ws2805.py` | Tests of the C functions under ARM emulation (unicorn) |
@@ -23,7 +23,7 @@ The microphone on P0 is not used.
 ## Flashing over an existing OpenBeken
 
 1. Back up the settings and flash of your current OpenBeken.
-2. In OTA update, upload `firmware/OpenLN882H_WS2805.ota.bin` and let the device reboot.
+2. In OTA update, upload `flashimage-ota-xz-v0.1.bin` and let the device reboot.
    This is an image with the LN882H header and a compressed application, not raw compiler output.
 3. In LittleFS / Filesystem, upload `autoexec.bat` and reboot the device.
    If you already have your own startup script, merge its contents with this one.
@@ -108,12 +108,17 @@ git clone https://github.com/openshwprojects/OpenBK7231T_App.git
 cd OpenBK7231T_App
 git checkout 458d0b7f74806af0845c9e492ceee37dbf3f4ded
 git apply ../openbk-lsc-3224261/patch/OpenBeken_LN882H_WS2805.patch
-cp ../openbk-lsc-3224261/tools/*.py tools/
-python tools/build_ln882h_ws2805.py --toolchain C:/path/to/gcc-arm-none-eabi-10.3-2021.10
+python3 ../openbk-lsc-3224261/tools/build_ln882h_ws2805.py --repo . --toolchain /path/to/gcc-arm-none-eabi-10.3-2021.10
 ```
 
-Requires Git, Python, CMake, Ninja and GCC Arm 10.3-2021.10. The script fetches the SDK
+On Windows, use `python` and the Windows path to your toolchain root.
+Requires Git, Python 3, CMake, Ninja and GCC Arm 10.3-2021.10. The script fetches the SDK
 (`84149f25`) and Berry at their pinned revisions. Output goes to `sdk/OpenLN882H/build-ws2805/bin`.
 
+Two clean Linux builds with GCC Arm 10.3-2021.10, CMake 3.28.4 and Ninja 1.11.1
+produced both images and passed the SDK checks. Absolute source paths appear in the
+application binary. The two build directories produced different hashes, and neither
+build matched the historical images. No hardware test was performed on these builds.
+
 Tests: `pip install unicorn`, set `OBK_SOURCE` to the source tree and `ARM_GCC_BIN` to the
-toolchain's `bin` directory, then run `python tools/test_ws2805.py`.
+toolchain's `bin` directory, then run `python3 ../openbk-lsc-3224261/tools/test_ws2805.py`.
